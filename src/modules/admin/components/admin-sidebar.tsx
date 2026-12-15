@@ -1,0 +1,380 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
+import { useAdminTheme } from "@/store/use-admin-theme";
+import {
+  LayoutDashboard,
+  ShoppingBag,
+  Users,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
+  List,
+  Layers,
+  Paintbrush,
+  Mail,
+  Star,
+  MessageSquare,
+  Search,
+  BarChart3,
+  HelpCircle,
+  Gift,
+  AlertTriangle,
+  TrendingUp,
+  Receipt,
+  Truck,
+  Banknote,
+  RotateCcw,
+  X,
+  ClipboardList,
+  Image as ImageIcon,
+  Tag,
+  Ticket,
+  type LucideIcon,
+} from "lucide-react";
+import { UserRole } from "@prisma/client";
+
+const sidebarGroups: {
+  group: string;
+  items: {
+    title: string;
+    href: string;
+    icon: LucideIcon;
+    roles: UserRole[];
+  }[];
+}[] = [
+  {
+    group: "Overview",
+    items: [
+      {
+        title: "Dashboard",
+        href: "/admin",
+        icon: LayoutDashboard,
+        roles: ["SUPER_ADMIN", "MANAGER", "CONTENT_EDITOR"],
+      },
+    ],
+  },
+  {
+    group: "Catalog",
+    items: [
+      {
+        title: "Products",
+        href: "/admin/products",
+        icon: List,
+        roles: ["SUPER_ADMIN", "MANAGER", "CONTENT_EDITOR"],
+      },
+      {
+        title: "Categories",
+        href: "/admin/categories",
+        icon: Layers,
+        roles: ["SUPER_ADMIN", "CONTENT_EDITOR"],
+      },
+    ],
+  },
+  {
+    group: "Sales & Orders",
+    items: [
+      {
+        title: "Orders",
+        href: "/admin/orders",
+        icon: ShoppingBag,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Abandoned Carts",
+        href: "/admin/abandoned-carts",
+        icon: ShoppingBag,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+    ],
+  },
+  {
+    group: "Customers & Reviews",
+    items: [
+      {
+        title: "Customers",
+        href: "/admin/customers",
+        icon: Users,
+        roles: ["SUPER_ADMIN"],
+      },
+      {
+        title: "Reviews",
+        href: "/admin/reviews",
+        icon: Star,
+        roles: ["SUPER_ADMIN"],
+      },
+    ],
+  },
+  {
+    group: "Marketing",
+    items: [
+      {
+        title: "Sale Manager",
+        icon: Tag,
+        href: "/admin/sale",
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Coupons",
+        icon: Ticket,
+        href: "/admin/coupons",
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Returns",
+        href: "/admin/returns",
+        icon: RotateCcw,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Refunds",
+        href: "/admin/refunds",
+        icon: Banknote,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Variants",
+        href: "/admin/variants",
+        icon: Layers,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Suppliers",
+        href: "/admin/suppliers",
+        icon: Truck,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Purchases",
+        href: "/admin/purchases",
+        icon: ShoppingBag,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Expenses",
+        href: "/admin/expenses",
+        icon: Receipt,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Profit & Loss",
+        href: "/admin/profit-loss",
+        icon: TrendingUp,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Stock Alerts",
+        href: "/admin/low-stock",
+        icon: AlertTriangle,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Bundles",
+        href: "/admin/bundles",
+        icon: Gift,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Q&A / Alerts",
+        href: "/admin/questions",
+        icon: HelpCircle,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Analytics",
+        href: "/admin/analytics",
+        icon: BarChart3,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "SEO",
+        href: "/admin/seo",
+        icon: Search,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Messages",
+        icon: MessageSquare,
+        href: "/admin/messages",
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Newsletter",
+        icon: Mail,
+        href: "/admin/newsletter",
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Store Appearance",
+        icon: Paintbrush,
+        href: "/admin/appearance",
+        roles: ["SUPER_ADMIN", "CONTENT_EDITOR"],
+      },
+    ],
+  },
+  {
+    group: "Administration",
+    items: [
+      {
+        title: "Team Members",
+        href: "/admin/team",
+        icon: Users,
+        roles: ["SUPER_ADMIN"],
+      },
+      {
+        title: "Audit Logs",
+        href: "/admin/audit-logs",
+        icon: ClipboardList,
+        roles: ["SUPER_ADMIN"],
+      },
+      {
+        title: "Media Library",
+        href: "/admin/media",
+        icon: ImageIcon,
+        roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Settings",
+        href: "/admin/settings",
+        icon: Settings,
+        roles: ["SUPER_ADMIN"],
+      },
+    ],
+  },
+];
+
+interface AdminSidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
+  const { compactSidebar, setCompactSidebar, sidebarColor, accentColor } = useAdminTheme();
+  const [mounted, setMounted] = useState(false);
+  const { data: session } = authClient.useSession();
+  const userRole = (session?.user as { role?: UserRole })?.role;
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const timer = setTimeout(() => setMounted(true), 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const isCollapsed = mounted ? compactSidebar : false;
+  const currentSidebarColor = mounted ? sidebarColor : "#111827";
+  const currentAccentColor = mounted ? accentColor : "#4f46e5";
+
+  return (
+    <aside
+      style={{ backgroundColor: currentSidebarColor }}
+      className={cn(
+        "h-screen h-dvh text-white transition-all duration-300 flex flex-col border-r border-white/10 z-[9999] lg:z-50",
+        isCollapsed ? "w-20" : "w-72",
+        "fixed lg:sticky top-0 left-0",
+        isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+      )}
+    >
+      {/* 1. Logo Area */}
+      <div className="h-16 flex items-center justify-center border-b border-white/10 relative shrink-0">
+        {isCollapsed ? (
+          <Image src="/logo-mark.svg" alt="GamzKit logo" width={1233} height={575} unoptimized className="w-10 h-auto invert" />
+        ) : (
+          <Link href="/" className="flex items-center gap-2 group">
+            <Image src="/logo-full-white.png" alt="GamzKit logo" width={1656} height={215} className="h-5 w-auto" />
+          </Link>
+        )}
+
+        {/* Collapse Button (Hidden on Mobile) */}
+        <button
+          onClick={() => setCompactSidebar(!isCollapsed)}
+          style={{ backgroundColor: currentAccentColor }}
+          className="absolute -right-3 top-6 rounded-full p-1 text-white shadow-lg dark:shadow-none transition-colors z-50 hidden lg:block hover:brightness-110"
+        >
+          {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+        </button>
+
+        {/* Close Button (Mobile Only) */}
+        <button
+          onClick={onClose}
+          className="lg:hidden absolute right-4 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-white"
+        >
+          <X size={20} />
+        </button>
+      </div>
+
+      {/* 2. Navigation Items */}
+      <nav className={cn("flex-1 py-6 px-3 space-y-2 scrollbar-hide", isCollapsed ? "overflow-visible" : "overflow-y-auto overflow-x-hidden")}>
+        {sidebarGroups.map((group, groupIdx) => {
+          const visibleItems = mounted ? group.items.filter((item) =>
+            userRole && item.roles.includes(userRole)
+          ) : [];
+
+          if (visibleItems.length === 0) return null;
+
+          return (
+            <div key={groupIdx} className="mb-4">
+              {!isCollapsed && (
+                <p className="px-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 mt-4 opacity-50">
+                  {group.group}
+                </p>
+              )}
+              <div className="space-y-1">
+                {visibleItems.map((item, idx) => {
+                const isActive = item.href ? pathname === item.href : false;
+
+                return (
+                  <Link
+                    key={idx}
+                    href={item.href!}
+                    onClick={onClose}
+                    style={isActive ? { backgroundColor: currentAccentColor } : {}}
+                    className={cn(
+                      "flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-all group relative",
+                      isActive
+                        ? "text-white shadow-lg dark:shadow-none"
+                        : "text-gray-400 hover:bg-white/10 hover:text-white",
+                      isCollapsed && "justify-center px-2"
+                    )}
+                  >
+                    <item.icon
+                      size={18}
+                      className={cn(
+                        "shrink-0",
+                        isActive ? "text-white" : "text-gray-400 group-hover:text-white"
+                      )}
+                    />
+
+                    {!isCollapsed && <span>{item.title}</span>}
+
+                    {isCollapsed && (
+                      <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 bg-gray-900 dark:bg-gray-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 whitespace-nowrap border border-gray-700/80 pointer-events-none z-[9999] shadow-2xl flex items-center">
+                        {item.title}
+                        <div className="absolute top-1/2 -left-1 -mt-1 border-4 border-transparent border-r-gray-900 dark:border-r-gray-800" />
+                      </div>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+      </nav>
+
+      <style jsx global>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
+    </aside>
+  );
+}
