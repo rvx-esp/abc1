@@ -643,3 +643,17 @@ model CampaignSpend {
 
   @@map("campaign_spend")
 }
+
+model PromoBanner {
+  id         String   @id @default("main")
+  isActive   Boolean  @default(true)
+  label      String?
+  title      String
+  text       String?
+  buttonText String?
+  link       String?
+  image      String?
+  updatedAt  DateTime @updatedAt
+
+  @@map("promo_banner")
+}
