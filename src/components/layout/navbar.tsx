@@ -534,7 +534,7 @@ export default function Navbar({ initialCategories = [] }: { initialCategories?:
                             cat.brands.map((brand) => (
                               <Link
                                 key={brand}
-                                href={`/${cat.slug}?brand=${encodeURIComponent(brand)}`}
+                                href={`/products?category=${cat.slug}&brand=${encodeURIComponent(brand)}`}
                                 className="flex items-center justify-between px-4 py-2.5 hover:bg-indigo-50/50 transition-colors group/item"
                               >
                                 <span className="text-[14px] text-gray-750 font-medium group-hover/item:text-indigo-600">{brand}</span>
@@ -732,7 +732,7 @@ function MobileCategoryItem({
               {node.brands.map(brand => (
                 <Link
                   key={brand}
-                  href={`/${node.slug}?brand=${encodeURIComponent(brand)}`}
+                  href={`/products?category=${node.slug}&brand=${encodeURIComponent(brand)}`}
                   onClick={onClose}
                   className="text-xs text-gray-500 hover:text-indigo-600 transition-colors font-medium py-1 pl-3 block"
                 >
