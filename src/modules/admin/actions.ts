@@ -12,6 +12,8 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { createAuditLog } from "./actions/audit-actions";
 import { logger } from "@/lib/logger";
+import { syncProductCollections } from "@/modules/collections/sync";
+import { COLLECTIONS_TAG } from "@/modules/collections/data";
 import {
   parseTopBarConfig,
   serializeTopBarConfig,
@@ -57,7 +59,20 @@ const productSchema = z.object({
   isActive: z.boolean().default(true),
   scheduledAt: z.string().optional().nullable(),
   specs: z.record(z.string(), z.unknown()).optional(),
+  // Homepage collections this product belongs to. Left out = do not touch them.
+  collectionIds: z.array(z.string()).optional(),
 });
+
+// Saves the product's collections without failing the product save itself.
+async function saveProductCollections(productId: string, collectionIds?: string[]) {
+  if (!collectionIds) return;
+  try {
+    await syncProductCollections(productId, collectionIds);
+    updateTag(COLLECTIONS_TAG);
+  } catch (error) {
+    logger.error("Sync Product Collections Error:", error);
+  }
+}
 
 export type ProductFormValues = z.infer<typeof productSchema>;
 
@@ -114,6 +129,8 @@ export async function createProduct(data: ProductFormValues) {
         specs: (validatedData.specs as Prisma.InputJsonValue) || {},
       },
     });
+
+    await saveProductCollections(product.id, validatedData.collectionIds);
 
     revalidatePath("/admin/products");
     revalidatePath("/products");
@@ -208,6 +225,8 @@ export async function updateProduct(id: string, data: ProductFormValues) {
         specs: (validatedData.specs as Prisma.InputJsonValue) || {},
       },
     });
+
+    await saveProductCollections(id, validatedData.collectionIds);
 
     revalidatePath("/admin/products");
     revalidatePath(`/admin/products/${id}`);

@@ -38,6 +38,7 @@ import ImageUpload from "@/components/ui/image-upload";
 import CategoryModal from "@/modules/admin/components/category-modal";
 import { generateSlug } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
+import CollectionPicker from "@/modules/collections/collection-picker";
 
 const formSchema = z.object({
   name: z.string().min(3, "Name is required"),
@@ -62,6 +63,7 @@ const formSchema = z.object({
   isActive: z.boolean().default(true),
   scheduledAt: z.string().optional().nullable(),
   specs: z.record(z.string(), z.unknown()).optional(),
+  collectionIds: z.array(z.string()).optional(),
 });
 
 export const STANDARD_SPEC_PRESETS = [
@@ -868,6 +870,13 @@ export default function ProductEditForm({
               />
             </div>
           </div>
+
+          {/* Homepage sections (New Arrivals, Trending, ...) */}
+          <CollectionPicker
+            productId={product.id}
+            value={watchedValues.collectionIds}
+            onChange={(ids) => form.setValue("collectionIds", ids, { shouldDirty: true })}
+          />
 
           {/* Card 2: Pricing & Stock Inventory */}
           <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-2xs space-y-4">

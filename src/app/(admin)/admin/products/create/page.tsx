@@ -36,6 +36,7 @@ import ImageUpload from "@/components/ui/image-upload";
 import CategoryModal from "@/modules/admin/components/category-modal";
 import { useSession } from "@/lib/auth-client";
 import { STANDARD_SPEC_PRESETS } from "@/modules/admin/views/product-edit-form";
+import CollectionPicker from "@/modules/collections/collection-picker";
 
 // --- Validation Schema ---
 const formSchema = z.object({
@@ -61,6 +62,7 @@ const formSchema = z.object({
   isActive: z.boolean().default(true),
   scheduledAt: z.string().optional().nullable(),
   specs: z.record(z.string(), z.unknown()).optional(),
+  collectionIds: z.array(z.string()).optional(),
 });
 
 interface FormValues {
@@ -86,6 +88,7 @@ interface FormValues {
   isActive: boolean;
   scheduledAt?: string | null;
   specs?: Record<string, unknown>;
+  collectionIds?: string[];
 }
 
 export default function CreateProductPage() {
@@ -984,6 +987,12 @@ export default function CreateProductPage() {
                   )}
                 </div>
               </div>
+
+              {/* Homepage sections (New Arrivals, Trending, ...) */}
+              <CollectionPicker
+                value={watchedValues.collectionIds}
+                onChange={(ids) => form.setValue("collectionIds", ids, { shouldDirty: true })}
+              />
 
               {/* Pricing & Inventory */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

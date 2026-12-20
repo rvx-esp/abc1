@@ -657,3 +657,23 @@ model PromoBanner {
 
   @@map("promo_banner")
 }
+
+// Homepage product sections ("New Arrivals", "Top Selling", "Trending", ...).
+// mode MANUAL: the staff picks products. mode TOP_SELLING: filled from sales,
+// productIds are pinned to the front and excludedIds are never shown.
+model Collection {
+  id          String   @id @default(cuid())
+  name        String
+  subtitle    String   @default("")
+  mode        String   @default("MANUAL") // MANUAL | TOP_SELLING
+  isActive    Boolean  @default(true)
+  position    Int      @default(0)
+  limit       Int      @default(10)
+  productIds  String[] @default([])
+  excludedIds String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([position])
+  @@map("collections")
+}

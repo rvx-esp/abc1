@@ -35,6 +35,7 @@ import {
   Image as ImageIcon,
   Tag,
   Ticket,
+  LayoutGrid,
   type LucideIcon,
 } from "lucide-react";
 import { UserRole } from "@prisma/client";
@@ -172,6 +173,12 @@ const sidebarGroups: {
         href: "/admin/low-stock",
         icon: AlertTriangle,
         roles: ["SUPER_ADMIN", "MANAGER"],
+      },
+      {
+        title: "Collections",
+        href: "/admin/collections",
+        icon: LayoutGrid,
+        roles: ["SUPER_ADMIN", "MANAGER", "CONTENT_EDITOR"],
       },
       {
         title: "Bundles",
